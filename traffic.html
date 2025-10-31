@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chennai Traffic Lights Locator</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            margin-left: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: url('https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            color: white;
+            max-width: 600px;
+            padding: 30px;
+        }
+        
+        .hero h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Main Content Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        /* Search Section */
+        .search-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+        
+        .search-section h2 {
+            margin-bottom: 20px;
+            color: #ff6b35;
+            font-size: 1.6rem;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: #e55a2b;
+        }
+        
+        /* Map Section */
+        .map-section {
+            background: white;
+            padding: 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 600px;
+        }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+            border-radius: 10px;
+        }
+        
+        /* Traffic Lights List */
+        .traffic-lights-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .traffic-lights-section h2 {
+            margin-bottom: 20px;
+            color: #ff6b35;
+            font-size: 1.8rem;
+        }
+        
+        .lights-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .light-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #ff6b35;
+            transition: transform 0.3s;
+        }
+        
+        .light-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .light-name {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .light-details {
+            margin-bottom: 10px;
+        }
+        
+        .light-details p {
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .light-details i {
+            margin-right: 8px;
+            color: #ff6b35;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status.operational {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status.maintenance {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        /* Analysis Section */
+        .analysis-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .analysis-section h2 {
+            margin-bottom: 20px;
+            color: #ff6b35;
+            font-size: 1.8rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #ff6b35;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            margin: 20px 0;
+        }
+        
+        .footer-links a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+        
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .copyright {
+            margin-top: 20px;
+            color: #ccc;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                justify-content: center;
+            }
+            
+            .hero {
+                height: 250px;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .lights-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <span class="logo-icon">🚦</span>
+                <h1>Chennai Traffic Lights Locator</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#map">Interactive Map</a></li>
+                    <li><a href="#lights">Traffic Lights</a></li>
+                    <li><a href="#analysis">Analysis</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <h2>Find Traffic Lights Across Chennai</h2>
+            <p>Locate all traffic signals in Chennai with real-time status and detailed information to plan your commute better.</p>
+            <a href="#map" class="btn">View Interactive Map</a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <h2>Search Traffic Lights</h2>
+                <form class="search-form" id="searchForm">
+                    <div class="form-group">
+                        <label for="area">Area in Chennai</label>
+                        <select id="area">
+                            <option value="">All Areas</option>
+                            <option value="t-nagar">T. Nagar</option>
+                            <option value="anna-nagar">Anna Nagar</option>
+                            <option value="adyar">Adyar</option>
+                            <option value="velachery">Velachery</option>
+                            <option value="porur">Porur</option>
+                            <option value="chrompet">Chrompet</option>
+                            <option value="guindy">Guindy</option>
+                            <option value="thiruvanmiyur">Thiruvanmiyur</option>
+                            <option value="nungambakkam">Nungambakkam</option>
+                            <option value="mylapore">Mylapore</option>
+                            <option value="egmore">Egmore</option>
+                            <option value="perungudi">Perungudi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status">
+                            <option value="">All Status</option>
+                            <option value="operational">Operational</option>
+                            <option value="maintenance">Under Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="type">Signal Type</label>
+                        <select id="type">
+                            <option value="">All Types</option>
+                            <option value="standard">Standard</option>
+                            <option value="smart">Smart Traffic Light</option>
+                            <option value="pedestrian">Pedestrian Crossing</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Search Traffic Lights</button>
+                </form>
+            </section>
+
+            <!-- Map Section -->
+            <section class="map-section" id="map">
+                <div id="map"></div>
+            </section>
+        </div>
+
+        <!-- Traffic Lights List -->
+        <section class="traffic-lights-section" id="lights">
+            <h2>Traffic Lights in Chennai</h2>
+            <div class="lights-list" id="lightsList">
+                <!-- Traffic light cards will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Analysis Section -->
+        <section class="analysis-section" id="analysis">
+            <h2>Chennai Traffic Lights Analysis</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">247</div>
+                    <div class="stat-label">Total Traffic Lights</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">89%</div>
+                    <div class="stat-label">Operational Signals</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">42</div>
+                    <div class="stat-label">Smart Traffic Lights</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">18</div>
+                    <div class="stat-label">Under Maintenance</div>
+                </div>
+            </div>
+            <h3>Traffic Light Distribution by Area</h3>
+            <div class="chart-container">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container footer-content">
+            <div class="logo">
+                <span class="logo-icon">🚦</span>
+                <h2>Chennai Traffic Lights Locator</h2>
+            </div>
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#map">Interactive Map</a>
+                <a href="#lights">Traffic Lights</a>
+                <a href="#analysis">Analysis</a>
+                <a href="#contact">Contact</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <p class="copyright">&copy; 2023 Chennai Traffic Lights Locator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Traffic lights data
+        const trafficLights = [
+            {
+                id: 1,
+                name: "T. Nagar Bus Stand Signal",
+                location: "T. Nagar",
+                area: "t-nagar",
+                coordinates: [13.0418, 80.2341],
+                status: "operational",
+                type: "standard",
+                lastMaintenance: "2023-09-15",
+                description: "Major intersection near T. Nagar bus stand with high traffic volume."
+            },
+            {
+                id: 2,
+                name: "Anna Nagar Roundtana",
+                location: "Anna Nagar",
+                area: "anna-nagar",
+                coordinates: [13.0850, 80.2101],
+                status: "operational",
+                type: "smart",
+                lastMaintenance: "2023-10-05",
+                description: "Smart traffic light with adaptive timing based on traffic flow."
+            },
+            {
+                id: 3,
+                name: "Adyar Signal",
+                location: "Adyar",
+                area: "adyar",
+                coordinates: [13.0067, 80.2206],
+                status: "operational",
+                type: "standard",
+                lastMaintenance: "2023-08-20",
+                description: "Important signal near Adyar junction connecting to IT corridor."
+            },
+            {
+                id: 4,
+                name: "Velachery Main Road",
+                location: "Velachery",
+                area: "velachery",
+                coordinates: [12.9698, 80.2163],
+                status: "maintenance",
+                type: "standard",
+                lastMaintenance: "2023-07-10",
+                description: "Currently under maintenance for signal timing optimization."
+            },
+            {
+                id: 5,
+                name: "Porur Junction",
+                location: "Porur",
+                area: "porur",
+                coordinates: [13.0359, 80.1563],
+                status: "operational",
+                type: "smart",
+                lastMaintenance: "2023-09-28",
+                description: "Smart traffic system with pedestrian crossing facilities."
+            },
+            {
+                id: 6,
+                name: "Chrompet Signal",
+                location: "Chrompet",
+                area: "chrompet",
+                coordinates: [12.9516, 80.1462],
+                status: "operational",
+                type: "standard",
+                lastMaintenance: "2023-10-10",
+                description: "Busy intersection near Chrompet railway station."
+            },
+            {
+                id: 7,
+                name: "Guindy Kathipara Junction",
+                location: "Guindy",
+                area: "guindy",
+                coordinates: [13.0103, 80.2047],
+                status: "operational",
+                type: "smart",
+                lastMaintenance: "2023-09-05",
+                description: "One of Chennai's busiest junctions with multi-level signaling."
+            },
+            {
+                id: 8,
+                name: "Thiruvanmiyur Signal",
+                location: "Thiruvanmiyur",
+                area: "thiruvanmiyur",
+                coordinates: [12.9868, 80.2613],
+                status: "operational",
+                type: "pedestrian",
+                lastMaintenance: "2023-08-15",
+                description: "Pedestrian-focused signal near shopping areas and beaches."
+            },
+            {
+                id: 9,
+                name: "Nungambakkam High Road",
+                location: "Nungambakkam",
+                area: "nungambakkam",
+                coordinates: [13.0588, 80.2426],
+                status: "operational",
+                type: "standard",
+                lastMaintenance: "2023-10-01",
+                description: "Signal on one of Chennai's prominent commercial roads."
+            },
+            {
+                id: 10,
+                name: "Mylapore Tank Signal",
+                location: "Mylapore",
+                area: "mylapore",
+                coordinates: [13.0339, 80.2611],
+                status: "maintenance",
+                type: "standard",
+                lastMaintenance: "2023-06-20",
+                description: "Historic area signal currently undergoing upgrades."
+            },
+            {
+                id: 11,
+                name: "Egmore Station Signal",
+                location: "Egmore",
+                area: "egmore",
+                coordinates: [13.0793, 80.2598],
+                status: "operational",
+                type: "standard",
+                lastMaintenance: "2023-09-12",
+                description: "Important signal near Egmore railway station."
+            },
+            {
+                id: 12,
+                name: "Perungudi Junction",
+                location: "Perungudi",
+                area: "perungudi",
+                coordinates: [12.9690, 80.2405],
+                status: "operational",
+                type: "smart",
+                lastMaintenance: "2023-10-08",
+                description: "Smart traffic management system in IT corridor."
+            }
+        ];
+
+        // Initialize map
+        let map;
+        let markers = [];
+
+        function initMap() {
+            // Set initial view to Chennai
+            map = L.map('map').setView([13.0827, 80.2707], 11);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add traffic light markers
+            addTrafficLightMarkers(trafficLights);
+        }
+
+        // Function to add markers to the map
+        function addTrafficLightMarkers(lightsArray) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+            
+            lightsArray.forEach(light => {
+                // Choose marker color based on status
+                const markerColor = light.status === 'operational' ? 'green' : 'orange';
+                
+                // Create custom icon
+                const customIcon = L.divIcon({
+                    html: `<div style="background-color: ${markerColor}; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                    className: 'traffic-light-marker',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+                
+                // Add marker to map
+                const marker = L.marker(light.coordinates, { icon: customIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div>
+                            <h3>${light.name}</h3>
+                            <p><strong>Location:</strong> ${light.location}</p>
+                            <p><strong>Status:</strong> <span class="status ${light.status}">${light.status === 'operational' ? 'Operational' : 'Under Maintenance'}</span></p>
+                            <p><strong>Type:</strong> ${light.type === 'smart' ? 'Smart Traffic Light' : light.type === 'pedestrian' ? 'Pedestrian Crossing' : 'Standard'}</p>
+                            <p><strong>Last Maintenance:</strong> ${light.lastMaintenance}</p>
+                            <p>${light.description}</p>
+                        </div>
+                    `);
+                
+                markers.push(marker);
+            });
+        }
+
+        // Function to display traffic lights
+        function displayTrafficLights(lightsArray) {
+            const lightsList = document.getElementById('lightsList');
+            lightsList.innerHTML = '';
+            
+            if (lightsArray.length === 0) {
+                lightsList.innerHTML = '<p>No traffic lights found matching your criteria.</p>';
+                return;
+            }
+            
+            lightsArray.forEach(light => {
+                const lightCard = document.createElement('div');
+                lightCard.className = 'light-card';
+                
+                lightCard.innerHTML = `
+                    <h3 class="light-name">${light.name}</h3>
+                    <div class="light-details">
+                        <p><i>📍</i> ${light.location}, Chennai</p>
+                        <p><i>🔧</i> Type: ${light.type === 'smart' ? 'Smart Traffic Light' : light.type === 'pedestrian' ? 'Pedestrian Crossing' : 'Standard'}</p>
+                        <p><i>📅</i> Last Maintenance: ${light.lastMaintenance}</p>
+                        <p><i>🔄</i> Status: <span class="status ${light.status}">${light.status === 'operational' ? 'Operational' : 'Under Maintenance'}</span></p>
+                    </div>
+                    <p>${light.description}</p>
+                `;
+                
+                // Add click event to center map on this traffic light
+                lightCard.addEventListener('click', () => {
+                    map.setView(light.coordinates, 16);
+                    markers.forEach(marker => {
+                        if (marker.getLatLng().lat === light.coordinates[0] && 
+                            marker.getLatLng().lng === light.coordinates[1]) {
+                            marker.openPopup();
+                        }
+                    });
+                });
+                
+                lightsList.appendChild(lightCard);
+            });
+        }
+
+        // Function to filter traffic lights based on search criteria
+        function filterTrafficLights() {
+            const area = document.getElementById('area').value;
+            const status = document.getElementById('status').value;
+            const type = document.getElementById('type').value;
+            
+            let filteredLights = trafficLights;
+            
+            if (area) {
+                filteredLights = filteredLights.filter(light => light.area === area);
+            }
+            
+            if (status) {
+                filteredLights = filteredLights.filter(light => light.status === status);
+            }
+            
+            if (type) {
+                filteredLights = filteredLights.filter(light => light.type === type);
+            }
+            
+            displayTrafficLights(filteredLights);
+            addTrafficLightMarkers(filteredLights);
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            displayTrafficLights(trafficLights);
+            
+            // Set up search form submission
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                filterTrafficLights();
+            });
+            
+            // Initialize chart
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            // In a real implementation, you would use a charting library like Chart.js
+            // For this example, we'll just create a placeholder
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            ctx.fillStyle = '#ff6b35';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Traffic Light Distribution by Area Chart', ctx.canvas.width/2, ctx.canvas.height/2);
+        });
+    </script>
+</body>
+</html>
